@@ -1,0 +1,25 @@
+[Unit]
+Description=Network display HDMI session
+ConditionPathExists=/run/npvm/stream
+After=systemd-logind.service network.target
+Conflicts=getty@tty8.service
+
+[Service]
+User=npvm
+Group=npvm
+PAMName=login
+WorkingDirectory=/var/lib/npvm
+Environment=HOME=/var/lib/npvm XDG_SEAT=seat0 XDG_VTNR=8 XDG_SESSION_TYPE=x11
+EnvironmentFile=/etc/npvm/display.conf
+EnvironmentFile=/etc/npvm/peer.conf
+TTYPath=/dev/tty8
+StandardInput=tty-force
+StandardOutput=journal
+StandardError=journal
+TTYReset=yes
+TTYVHangup=yes
+UMask=0077
+ExecStartPre=+/usr/bin/chvt 8
+ExecStart=/opt/npvm/display ${SENDER}
+ExecStopPost=+/usr/bin/chvt 1
+TimeoutStopSec=7

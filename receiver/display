@@ -1,0 +1,65 @@
+#!/bin/bash
+set -euo pipefail
+cd "$HOME"
+
+if [[ $1 != client ]]; then
+    export XAUTHORITY="$HOME/.Xauthority"
+    touch "$XAUTHORITY"
+    xauth add :8 . "$(mcookie)"
+    exec xinit /opt/npvm/display client "$1" -- /usr/lib/xorg/Xorg :8 vt8 \
+        -config npvm.conf -keeptty -nolisten tcp -noreset -auth "$XAUTHORITY" -s 0 -dpms
+fi
+
+outputs=$(xrandr --query)
+mapfile -t connected < <(awk '/^HDMI[^ ]* connected/ {print $1}' <<< "$outputs")
+if [[ -z ${HDMI_OUTPUT:-} && ${#connected[@]} -eq 1 ]]; then HDMI_OUTPUT=${connected[0]}; fi
+if [[ -z ${HDMI_OUTPUT:-} ]] || ! printf '%s\n' "${connected[@]}" | grep -Fxq -- "$HDMI_OUTPUT"; then
+    echo 'Connect a single HDMI screen or set HDMI_OUTPUT to a connected XRandR output' >&2
+    exit 1
+fi
+output=$HDMI_OUTPUT
+modes=$(awk -v name="$output" '/^[^ ]/ {selected=($1==name)} selected && $1=="3840x2160"' <<< "$outputs")
+# Some displays advertise CTA VIC 97 only as YCbCr 4:2:0. Xorg can filter
+# this timing against the RGB clock limit. Require explicit opt-in and EDID.
+has_cta97() {
+    local -a paths
+    [[ -n ${CTA97_EDID:-} ]] || return 1
+    # DRM card numbers can change on reboot. Never take another GPU's EDID
+    # if a configured glob is ambiguous.
+    mapfile -t paths < <(compgen -G "$CTA97_EDID")
+    [[ ${#paths[@]} == 1 && -r ${paths[0]} ]] || return 1
+    edid-decode "${paths[0]}" | grep -E 'VIC +97: +3840x2160 +60\.0' >/dev/null
+}
+if grep -Eq ' +60\.00' <<< "$modes"; then
+    xrandr --output "$output" --primary --mode 3840x2160 --rate 60
+elif has_cta97 &&
+     xrandr --newmode TV-2160p60 594 3840 4016 4104 4400 2160 2168 2178 2250 +hsync +vsync &&
+     xrandr --addmode "$output" TV-2160p60 &&
+     xrandr --output "$output" --primary --mode TV-2160p60; then
+    echo 'Using the EDID-confirmed CTA 97 timing'
+elif grep -Eq ' +30\.00' <<< "$modes"; then
+    echo 'HDMI fallback: 30 Hz scanout for a 60 fps stream' >&2
+    xrandr --output "$output" --primary --mode 3840x2160 --rate 30
+else
+    echo 'The selected HDMI output needs a supported 4K mode' >&2
+    exit 1
+fi
+xrandr --current | awk '/ connected/ || /\*/'
+xset s off
+# SDL3 needs a window manager to acknowledge the fullscreen request on X11.
+matchbox-window-manager -use_titlebar no -kbdconfig /dev/null &
+
+# Resolve the GPU audio function each time: the onboard analog device can be card 0.
+control=$(readlink -e "${AUDIO_CONTROL:?Set AUDIO_CONTROL in /etc/npvm/display.conf}")
+card=${control##*controlC}
+[[ $card =~ ^[0-9]+$ && $AUDIO_PCM =~ ^[0-9]+$ && -c /dev/snd/pcmC${card}D${AUDIO_PCM}p ]]
+# ALSA can report RUNNING with the digital converter muted after boot.
+if [[ -n ${AUDIO_SWITCH:-} ]]; then
+    amixer -q -c "$card" sset "$AUDIO_SWITCH" unmute || echo 'Could not enable HDMI audio' >&2
+fi
+printf 'pcm.!default { type plug slave.pcm "hw:%s,%s" }\n' "$card" "$AUDIO_PCM" > "$HOME/.asoundrc"
+export SDL_AUDIODRIVER=alsa SDL_AUDIO_DRIVER=alsa SDL_VIDEODRIVER=x11 SDL_VIDEO_DRIVER=x11
+exec /opt/npvm/moonlight/AppRun stream "$2" TV \
+    --4K --fps 60 --bitrate 80000 --display-mode fullscreen --video-codec HEVC \
+    --video-decoder hardware --no-hdr --no-yuv444 --frame-pacing --vsync \
+    --audio-config stereo --audio-on-host --absolute-mouse --keep-awake

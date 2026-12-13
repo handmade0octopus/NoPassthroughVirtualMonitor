@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="656" height="1256" viewBox="0 0 328 628">
+  <defs>
+    <linearGradient id="night" x1=".25" y1="0" x2=".85" y2="1">
+      <stop stop-color="#07162f"/>
+      <stop offset=".56" stop-color="#103775"/>
+      <stop offset="1" stop-color="#087aab"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#1589fc" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#1589fc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1=".2" y1="1" x2=".5" y2="0">
+      <stop stop-color="#1674ec"/>
+      <stop offset="1" stop-color="#39f9db"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#e1ffff" opacity=".26"/>
+    </pattern>
+  </defs>
+  <path fill="url(#night)" d="M0 0h328v628H0z"/>
+  <circle cx="134" cy="232" r="231" fill="url(#halo)"/>
+  <path fill="url(#grid)" d="M0 0h328v628H0z"/>
+  <g fill="none" stroke="#89e5ff" opacity=".3">
+    <circle cx="164" cy="244" r="140"/>
+    <circle cx="164" cy="244" r="172"/>
+    <circle cx="164" cy="244" r="210"/>
+  </g>
+  <path d="M-15 381C95 381 115 534 353 491v160H-15z" fill="#122d76"/>
+  <path d="M-15 535c97-33 180-166 370-126v226H-15z" fill="url(#ribbon)"/>
+  <path d="M-20 584c184-46 225-165 369-141v199H-20z" fill="#096dba"/>
+  <path d="M-12 572c127-58 243-44 351-7v74H-12z" fill="#0a4f97"/>
+  <path d="M-10 605c126-107 245-36 350-123v165H-10z" fill="#092751"/>
+  <circle cx="164" cy="104" r="5" fill="#53fee5"/>
+  <circle cx="52" cy="328" r="5" fill="#a8f4ff"/>
+  <circle cx="278" cy="115" r="3" fill="#6bbcff"/>
+  <image xlink:href="monitor.svg" x="56" y="136" width="216" height="216"/>
+</svg>

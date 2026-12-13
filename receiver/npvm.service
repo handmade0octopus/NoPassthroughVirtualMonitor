@@ -1,0 +1,29 @@
+[Unit]
+Description=Network display authenticated lease
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=npvm
+Group=npvm
+WorkingDirectory=/var/lib/npvm
+Environment=HOME=/var/lib/npvm
+EnvironmentFile=/etc/npvm/peer.conf
+RuntimeDirectory=npvm
+RuntimeDirectoryMode=0700
+UMask=0077
+LoadCredential=cert:/etc/npvm/server.crt
+LoadCredential=key:/etc/npvm/server.key
+LoadCredential=token:/etc/npvm/token
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/npvm
+ExecStart=/usr/bin/python3 -I /opt/npvm/control.py
+# Only the service manager runs these fixed commands. No remote command,
+# unit name, device or network address is passed through to a root process.
+ExecStartPost=+/usr/bin/systemctl start npvm-display.service
+ExecStopPost=+/usr/bin/systemctl stop npvm-display.service
+TimeoutStartSec=15
+TimeoutStopSec=10

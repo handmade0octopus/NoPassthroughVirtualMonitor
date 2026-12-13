@@ -1,0 +1,8 @@
+{
+  "ReceiverAddress": "192.0.2.20",
+  "ReceiverPort": 47992,
+  "HostDirectory": "%LOCALAPPDATA%\\NoPassthroughVirtualMonitor\\host",
+  "DisplayId": "{00000000-0000-0000-0000-000000000000}",
+  "AudioEndpoint": "TV (VB-Audio Virtual Cable)",
+  "FirewallPrefix": "NPVM"
+}

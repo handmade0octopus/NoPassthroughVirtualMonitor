@@ -1,0 +1,14 @@
+[Unit]
+Description=Network display wake socket
+
+[Socket]
+ListenStream=@ADDRESS@:@PORT@
+FreeBind=yes
+Accept=no
+Backlog=4
+NoDelay=yes
+IPAddressDeny=any
+IPAddressAllow=@SENDER@/32
+
+[Install]
+WantedBy=sockets.target

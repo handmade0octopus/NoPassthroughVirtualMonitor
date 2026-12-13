@@ -1,0 +1,6 @@
+#!/bin/bash
+# Sensitive: paste privately into the Windows --enroll prompt. Never log this output.
+set -euo pipefail
+cd /etc/npvm
+fingerprint=$(openssl x509 -in server.crt -outform DER | sha256sum)
+printf '%s:%s\n' "${fingerprint%% *}" "$(<token)"

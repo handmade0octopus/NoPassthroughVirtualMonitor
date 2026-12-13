@@ -1,0 +1,97 @@
+#include <windows.h>
+#include "resource.h"
+
+#define MAJOR_VERSION 0
+#define MINOR_VERSION 2
+#define PATCH_VERSION 1
+#define STRINGIZE_(x) #x
+#define STRINGIZE(x) STRINGIZE_(x)
+#define VERSION_TEXT STRINGIZE(MAJOR_VERSION) "." STRINGIZE(MINOR_VERSION) "." STRINGIZE(PATCH_VERSION)
+#define COPYRIGHT "Copyright (c) 2026 sorek.uk"
+
+IDI_MONITOR ICON "artwork/monitor.ico"
+1 RT_MANIFEST "TVMonitor.manifest"
+
+1 VERSIONINFO
+FILEVERSION MAJOR_VERSION,MINOR_VERSION,PATCH_VERSION,0
+PRODUCTVERSION MAJOR_VERSION,MINOR_VERSION,PATCH_VERSION,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "sorek.uk"
+            VALUE "FileDescription", "NP Virtual Monitor"
+            VALUE "FileVersion", VERSION_TEXT
+            VALUE "LegalCopyright", COPYRIGHT
+            VALUE "OriginalFilename", "NP Virtual Monitor.exe"
+            VALUE "ProductName", "NP Virtual Monitor"
+            VALUE "ProductVersion", VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+
+IDD_ABOUT DIALOGEX 0, 0, 278, 148
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "About NP Virtual Monitor"
+FONT 9, "Segoe UI"
+BEGIN
+    ICON            IDI_MONITOR, -1, 14, 16, 24, 24
+    LTEXT           "NP Virtual Monitor", IDC_TITLE, 45, 10, 220, 19
+    LTEXT           "Version " VERSION_TEXT "   |   Windows x64", -1, 46, 31, 220, 12
+    LTEXT           "No Passthrough Virtual Monitor extends your Windows desktop to a Linux HDMI display with independent audio.", -1, 14, 52, 250, 26
+    LTEXT           "3840 x 2160 at 60 Hz   /   HEVC   /   Stereo", -1, 14, 81, 250, 12
+    LTEXT           COPYRIGHT, -1, 14, 97, 250, 12
+    CONTROL         "", -1, "Static", SS_ETCHEDHORZ, 0, 116, 278, 1
+    PUSHBUTTON      "Setup &guide", IDC_GUIDE, 12, 124, 64, 16
+    PUSHBUTTON      "MIT &license", IDC_LICENSE, 81, 124, 64, 16
+    DEFPUSHBUTTON   "&Close", IDOK, 212, 124, 54, 16
+END
+
+IDD_STATS DIALOGEX 0, 0, 310, 251
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "NP Virtual Monitor - Live stats"
+FONT 9, "Segoe UI"
+BEGIN
+    ICON            IDI_MONITOR, -1, 12, 8, 22, 22
+    LTEXT           "", IDC_STATUS, 39, 12, 164, 16
+    RTEXT           "", IDC_DURATION, 205, 13, 91, 13
+    CONTROL         "", -1, "Static", SS_ETCHEDHORZ, 12, 35, 286, 1
+    LTEXT           "Frames sent", -1, 14, 45, 90, 11
+    LTEXT           "Encode time", -1, 111, 45, 90, 11
+    LTEXT           "Control RTT", -1, 208, 45, 90, 11
+    LTEXT           "", IDC_FPS, 13, 57, 91, 19
+    LTEXT           "", IDC_ENCODE, 110, 57, 95, 19
+    LTEXT           "", IDC_RTT, 207, 57, 91, 19
+    CONTROL         "", IDC_HISTORY, "Static", SS_OWNERDRAW, 13, 81, 284, 54
+    LTEXT           "Sender FPS   /   Last 60 seconds", -1, 14, 138, 235, 11
+    LTEXT           "Video", -1, 14, 158, 74, 11
+    RTEXT           "", IDC_VIDEO, 92, 158, 204, 11
+    LTEXT           "Audio", -1, 14, 173, 74, 11
+    RTEXT           "", IDC_AUDIO, 92, 173, 204, 11
+    LTEXT           "Sunshine", -1, 14, 188, 74, 11
+    RTEXT           "", IDC_HOST, 92, 188, 204, 11
+    LTEXT           "Adapter upload", -1, 14, 203, 74, 11
+    RTEXT           "", IDC_UPLOAD, 92, 203, 204, 11
+    CONTROL         "", -1, "Static", SS_ETCHEDHORZ, 0, 221, 310, 1
+    LTEXT           "", IDC_NOTE, 13, 232, 222, 12
+    DEFPUSHBUTTON   "&Close", IDOK, 242, 228, 55, 16
+END
+
+IDD_ENROLL DIALOGEX 0, 0, 264, 100
+STYLE DS_SHELLFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "NP Virtual Monitor - Enroll receiver"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT         "Enter the private setup code from your Linux receiver. This replaces the current user's saved receiver credential.", -1, 12, 10, 240, 28
+    EDITTEXT      IDC_CODE, 12, 41, 240, 15, ES_PASSWORD | ES_AUTOHSCROLL
+    DEFPUSHBUTTON "&Save", IDOK, 135, 72, 55, 16
+    PUSHBUTTON    "Cancel", IDCANCEL, 197, 72, 55, 16
+END
